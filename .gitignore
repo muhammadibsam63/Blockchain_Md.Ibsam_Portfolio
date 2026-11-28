@@ -17,7 +17,14 @@ backend/uploads/
 # Local MongoDB data written by `npm run db:local`
 backend/.data/
 
+# Staging folders used to build Vercel deployments
+.deploy/
+.vercel/
+
 # OS / editor
 .DS_Store
 Thumbs.db
 *.log
+
+.vercel
+.env*

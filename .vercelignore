@@ -1,0 +1,6 @@
+# Only the Vite frontend is deployed to Vercel.
+node_modules/
+backend/
+dist/
+*.zip
+.cloud-attachments/
