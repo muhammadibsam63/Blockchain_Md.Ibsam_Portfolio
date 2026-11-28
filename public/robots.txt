@@ -3,4 +3,4 @@ Allow: /
 Disallow: /admin
 Disallow: /login
 
-Sitemap: https://fullstack-mdibsam-portfolio.vercel.app/sitemap.xml
+Sitemap: https://blockchain-md-ibsam-portfolio.vercel.app/sitemap.xml
