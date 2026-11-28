@@ -1,6 +1,19 @@
-# Only the Vite frontend is deployed to Vercel.
+# Deployed by Vercel from the repository root: Vite frontend + the Express API
+# bundled as the serverless function in api/index.js.
 node_modules/
-backend/
 dist/
-*.zip
+.deploy/
 .cloud-attachments/
+*.zip
+docs/
+
+# Local-only parts of the API package (the source under backend/src is needed)
+backend/node_modules/
+backend/tests/
+backend/scripts/
+backend/uploads/
+backend/.data/
+backend/.env
+backend/.env.*
+backend/package.json
+backend/package-lock.json
