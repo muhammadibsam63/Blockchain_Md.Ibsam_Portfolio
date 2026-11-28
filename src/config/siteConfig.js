@@ -31,7 +31,7 @@ export const siteConfig = {
     defaultTitle: 'Muhammad Ibsam — Blockchain & Web3 Engineer',
     description:
       'IBSAM® — the portfolio of Muhammad Ibsam, a blockchain, Solidity and full-stack Web3 engineer building smart contract applications and interactive digital products.',
-    url: 'https://ibsam.vercel.app',
+    url: 'https://fullstack-mdibsam-portfolio.vercel.app',
     themeColor: '#050505',
     headline: "I Build What's Next.",
   },

@@ -53,6 +53,9 @@ async function request(path, { method = 'GET', body, form, signal, expectBlob = 
       headers,
       body: payload,
       credentials: 'include',
+      // Always ask the network: a studio edit has to be visible on the next
+      // page load in any browser, not after a cache window.
+      cache: 'no-store',
       signal,
     })
   } catch (error) {

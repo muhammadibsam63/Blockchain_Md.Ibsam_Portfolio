@@ -188,6 +188,37 @@ export function PortfolioProvider({ children }) {
     refresh({ silent: true })
   }, [refresh])
 
+  /**
+   * Every open tab re-reads the published content: on focus, when the
+   * connection returns and once a minute while visible. Changes saved in the
+   * studio therefore reach a visitor on any URL without a hard reload, and
+   * never while they are typing in a field.
+   */
+  useEffect(() => {
+    const sync = () => {
+      if (document.visibilityState !== 'visible') return
+      const active = document.activeElement
+      const typing =
+        active &&
+        (active.tagName === 'INPUT' ||
+          active.tagName === 'TEXTAREA' ||
+          active.tagName === 'SELECT' ||
+          active.isContentEditable)
+      if (typing) return
+      refresh({ silent: true })
+    }
+    const timer = window.setInterval(sync, 60000)
+    window.addEventListener('focus', sync)
+    window.addEventListener('online', sync)
+    document.addEventListener('visibilitychange', sync)
+    return () => {
+      window.clearInterval(timer)
+      window.removeEventListener('focus', sync)
+      window.removeEventListener('online', sync)
+      document.removeEventListener('visibilitychange', sync)
+    }
+  }, [refresh])
+
   useEffect(() => {
     if (!hydrated) return
     if (skipPersist.current) {
