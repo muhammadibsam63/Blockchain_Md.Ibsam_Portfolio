@@ -1,0 +1,23 @@
+# dependencies
+node_modules/
+backend/node_modules/
+
+# builds
+dist/
+.wrangler/
+backend/uploads/
+
+# environment & secrets — never commit these
+.env
+.env.local
+.env.*.local
+.dev.vars
+.dev.vars.*
+
+# Local MongoDB data written by `npm run db:local`
+backend/.data/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.log

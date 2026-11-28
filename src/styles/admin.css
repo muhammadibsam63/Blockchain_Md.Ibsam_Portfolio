@@ -1,0 +1,224 @@
+/* ==========================================================================
+   Control studio — additions for the API-backed CMS
+   Loaded after identity.css so it can use the shared tokens.
+   ========================================================================== */
+
+:root {
+  /* The palette names the accent `--arctic`/`--lime`; `--accent` is an alias
+     for the newer studio components. */
+  --accent: #72ff00;
+}
+
+.admin-banner p {
+  font-size: 0.8rem;
+  line-height: 1.7;
+  color: rgba(245, 245, 245, 0.72);
+}
+
+.admin-banner strong {
+  color: var(--ice, #f5f5f5);
+  font-weight: 500;
+}
+
+.admin-banner--warn {
+  border-color: rgba(255, 197, 140, 0.3);
+  background: rgba(255, 197, 140, 0.05);
+}
+
+.admin-banner--warn p {
+  color: rgba(255, 219, 186, 0.85);
+}
+
+.admin-banner__error {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: 8px;
+  color: #ffb4a0;
+}
+
+/* Connection state in the studio (distinct from the hero's dot-only class). */
+.admin-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.62rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #999999;
+}
+
+.admin-status::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #666666;
+  flex: none;
+}
+
+.admin-status.is-online {
+  color: #72ff00;
+}
+
+.admin-status.is-online::before {
+  background: #72ff00;
+  box-shadow: 0 0 0 3px rgba(114, 255, 0, 0.14);
+}
+
+.admin-status.is-offline {
+  color: #ff9c80;
+}
+
+.admin-status.is-offline::before {
+  background: #ff9c80;
+}
+
+.admin-status.is-warn {
+  color: #ffc98c;
+}
+
+.admin-status.is-warn::before {
+  background: #ffc98c;
+}
+
+/* Media library ------------------------------------------------------------ */
+.media-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.media-card {
+  border: 1px solid var(--line, #292929);
+  background: var(--surface, #111111);
+  display: grid;
+  grid-template-rows: 1fr auto auto;
+  gap: 10px;
+  padding: 10px;
+  margin: 0;
+  transition: border-color 0.25s ease;
+}
+
+.media-card:hover {
+  border-color: rgba(114, 255, 0, 0.45);
+}
+
+.media-card__preview {
+  aspect-ratio: 4 / 3;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: #0b0b0b;
+  border: 1px solid var(--line, #292929);
+}
+
+.media-card__preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.upload-preview {
+  width: 132px;
+  height: 96px;
+  border: 1px solid var(--line, #292929);
+  background: #0b0b0b;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  flex: none;
+}
+
+/* Rows, lists, messages ---------------------------------------------------- */
+.admin-row-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 16px;
+  border: 1px solid var(--line, #292929);
+  background: rgba(5, 5, 5, 0.5);
+}
+
+.admin-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.admin-list li {
+  position: relative;
+  padding-left: 16px;
+  font-size: 0.84rem;
+  line-height: 1.7;
+  color: #999999;
+}
+
+.admin-list li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 10px;
+  width: 5px;
+  height: 1px;
+  background: #72ff00;
+}
+
+.admin-message {
+  padding: 0;
+  overflow: hidden;
+  border-color: var(--line, #292929);
+}
+
+.admin-message.is-unread {
+  border-color: rgba(114, 255, 0, 0.36);
+}
+
+.admin-message__head {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 16px 18px;
+  background: none;
+  border: 0;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+}
+
+.admin-message__head:hover {
+  background: rgba(114, 255, 0, 0.04);
+}
+
+.admin-message > div {
+  padding: 0 18px 18px;
+}
+
+/* Honeypot: invisible to people. */
+.hp-field {
+  position: absolute !important;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.media-card .icon-btn:focus-visible,
+.admin-message__head:focus-visible {
+  outline: 2px solid #72ff00;
+  outline-offset: 2px;
+}
+
+@media (max-width: 560px) {
+  .media-grid {
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  }
+}
