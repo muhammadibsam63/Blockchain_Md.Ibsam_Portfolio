@@ -1,9 +1,11 @@
 import crypto from 'node:crypto'
+import { constants as fsConstants } from 'node:fs'
 import fs from 'node:fs/promises'
 import path from 'node:path'
 import multer from 'multer'
 import config, { cloudinaryEnabled } from '../config/env.js'
 import cloudinary from '../config/cloudinary.js'
+import { MediaBlob } from '../models/index.js'
 import { badRequest } from '../utils/httpError.js'
 
 const IMAGE_MIME = ['image/jpeg', 'image/png', 'image/webp', 'image/avif', 'image/gif']
@@ -43,6 +45,17 @@ export function assertSignature(buffer, mimetype) {
     'application/pdf': text.startsWith('%PDF'),
   }
   if (!checks[mimetype]) throw badRequest('That file contents do not match its declared type.')
+}
+
+/** Local disk is only used when it is actually writable (see serverless hosts). */
+async function localDiskWritable() {
+  try {
+    await fs.mkdir(config.uploadsDir, { recursive: true })
+    await fs.access(config.uploadsDir, fsConstants.W_OK)
+    return true
+  } catch {
+    return false
+  }
 }
 
 function safeBaseName(originalName) {
@@ -105,15 +118,36 @@ export async function storeUpload(buffer, { mimetype, originalname, folder = 'ge
   }
 
   const dir = path.join(config.uploadsDir, folder)
-  await fs.mkdir(dir, { recursive: true })
-  const filename = `${safeBaseName(originalname)}-${crypto.randomBytes(5).toString('hex')}${EXT[mimetype] || ''}`
-  await fs.writeFile(path.join(dir, filename), buffer)
+  if (await localDiskWritable()) {
+    await fs.mkdir(dir, { recursive: true })
+    const filename = `${safeBaseName(originalname)}-${crypto.randomBytes(5).toString('hex')}${EXT[mimetype] || ''}`
+    await fs.writeFile(path.join(dir, filename), buffer)
+    return {
+      filename,
+      originalName: originalname,
+      url: `/uploads/${folder}/${filename}`,
+      provider: 'local',
+      publicId: '',
+      mime: mimetype,
+      bytes: buffer.length,
+      width: 0,
+      height: 0,
+      folder,
+      kind,
+      uploadedBy,
+    }
+  }
+
+  // Serverless hosts expose a read-only filesystem, so the bytes are kept in
+  // MongoDB and streamed back by GET /api/media/:assetId.
+  const assetId = crypto.randomUUID()
+  await MediaBlob.create({ assetId, mime: mimetype, bytes: buffer.length, data: buffer })
   return {
-    filename,
+    filename: `${safeBaseName(originalname)}${EXT[mimetype] || ''}`,
     originalName: originalname,
-    url: `/uploads/${folder}/${filename}`,
-    provider: 'local',
-    publicId: '',
+    url: `/api/media/${assetId}`,
+    provider: 'mongo',
+    publicId: assetId,
     mime: mimetype,
     bytes: buffer.length,
     width: 0,
@@ -126,6 +160,11 @@ export async function storeUpload(buffer, { mimetype, originalname, folder = 'ge
 
 export async function removeUpload(asset) {
   if (!asset) return
+  if (asset.provider === 'mongo') {
+    const assetId = String(asset.publicId || asset.url || '').split('/').pop()
+    if (assetId) await MediaBlob.deleteOne({ assetId })
+    return
+  }
   if (asset.provider === 'cloudinary' && cloudinaryEnabled && asset.publicId) {
     const resourceType = asset.mime === 'application/pdf' ? 'raw' : 'image'
     await cloudinary.uploader.destroy(asset.publicId, { resource_type: resourceType })

@@ -39,14 +39,22 @@ function runTransaction(mode, operation) {
       new Promise((resolve, reject) => {
         const tx = db.transaction(STORE, mode)
         const store = tx.objectStore(STORE)
-        let result
+        let request
         try {
-          result = operation(store)
+          request = operation(store)
         } catch (error) {
           reject(error)
           return
         }
-        tx.oncomplete = () => resolve(result)
+        // `request.result` throws until the transaction finishes, so it is read
+        // inside oncomplete rather than straight after the call.
+        tx.oncomplete = () => {
+          try {
+            resolve(request ? request.result : undefined)
+          } catch (error) {
+            reject(error)
+          }
+        }
         tx.onerror = () => reject(tx.error || new Error('IndexedDB transaction failed.'))
         tx.onabort = () => reject(tx.error || new Error('IndexedDB transaction aborted.'))
       }),
@@ -87,7 +95,7 @@ async function putAsset(file, kind) {
     blob: file,
     createdAt: new Date().toISOString(),
   }
-  await runTransaction('readwrite', (store) => store.put(record).result)
+  await runTransaction('readwrite', (store) => store.put(record))
   return { id, name: file.name, type: file.type, size: file.size }
 }
 

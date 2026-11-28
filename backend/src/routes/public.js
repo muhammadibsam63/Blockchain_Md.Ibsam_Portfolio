@@ -1,5 +1,14 @@
 import { Router } from 'express'
-import { Project, Skill, Experience, Education, Certification, Profile, Settings } from '../models/index.js'
+import {
+  Project,
+  Skill,
+  Experience,
+  Education,
+  Certification,
+  Profile,
+  Settings,
+  MediaBlob,
+} from '../models/index.js'
 import { present, presentMany } from '../utils/serialise.js'
 import { asyncHandler } from '../utils/httpError.js'
 
@@ -43,6 +52,25 @@ router.get(
           projects[0]?.updatedAt || profile?.updatedAt || settings?.updatedAt || new Date().toISOString(),
       },
     })
+  }),
+)
+
+/** Serves media stored in MongoDB (serverless fallback when Cloudinary is off). */
+router.get(
+  '/media/:assetId',
+  asyncHandler(async (req, res, next) => {
+    const blob = await MediaBlob.findOne({ assetId: String(req.params.assetId) })
+    if (!blob?.data) {
+      return res.status(404).json({ ok: false, error: { message: 'Media not found.' } })
+    }
+    const bytes = Buffer.isBuffer(blob.data) ? blob.data : Buffer.from(blob.data.buffer || blob.data)
+    res.set('Content-Type', blob.mime || 'application/octet-stream')
+    res.set('Content-Length', String(bytes.length))
+    // Private: a removed asset must stop being served, so the shared edge cache
+    // is bypassed and only the browser keeps a copy.
+    res.set('Cache-Control', 'private, max-age=86400, immutable')
+    res.set('X-Content-Type-Options', 'nosniff')
+    return res.end(bytes)
   }),
 )
 

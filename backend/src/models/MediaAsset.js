@@ -6,7 +6,7 @@ const mediaSchema = new mongoose.Schema(
     filename: { type: String, required: true },
     originalName: { type: String, default: '' },
     url: { type: String, required: true },
-    provider: { type: String, enum: ['cloudinary', 'local'], default: 'local' },
+    provider: { type: String, enum: ['cloudinary', 'local', 'mongo'], default: 'local' },
     publicId: { type: String, default: '' },
     mime: { type: String, default: '' },
     bytes: { type: Number, default: 0 },

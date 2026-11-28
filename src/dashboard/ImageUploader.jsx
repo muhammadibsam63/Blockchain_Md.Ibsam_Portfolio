@@ -12,6 +12,12 @@ import api from '../services/api'
 import { usePortfolio } from '../context/PortfolioContext'
 import { formatBytes } from '../utils/format'
 
+/** True when the request never reached an API (offline, missing route, proxy). */
+function isApiMissing(error) {
+  const status = Number(error?.status || 0)
+  return Boolean(error?.offline) || status === 0 || status === 404 || status === 405 || status === 502
+}
+
 /**
  * Uploads to the media API (Cloudinary or local disk) when the backend is
  * reachable, and falls back to IndexedDB so the editor keeps working offline.
@@ -23,6 +29,7 @@ export default function ImageUploader({ value, onChange, allowPdf = false, label
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [meta, setMeta] = useState(null)
+  const [serverMode, setServerMode] = useState(isServer)
   const { url } = useAssetUrl(value)
   const isPdf = (value || '').toLowerCase().includes('.pdf') || meta?.type === 'application/pdf'
 
@@ -45,15 +52,20 @@ export default function ImageUploader({ value, onChange, allowPdf = false, label
 
     setBusy(true)
     try {
-      if (isServer) {
+      // Try the API first: the health probe may be stale, and a real upload is
+      // the cheapest way to find out whether the server is actually there.
+      try {
         const response = await api.media.upload(file, { folder, alt: label })
         const asset = response.data
         setMeta({ name: asset.originalName, size: asset.bytes, type: asset.mime })
         onChange(asset.url)
-      } else {
+        setServerMode(true)
+      } catch (apiError) {
+        if (!isApiMissing(apiError)) throw apiError
         const asset = file.type === 'application/pdf' ? await savePdf(file) : await saveImage(file)
         setMeta({ name: asset.name, size: asset.size, type: asset.type })
         onChange(`idb:${asset.id}`)
+        setServerMode(false)
       }
     } catch (err) {
       setError(err.message || 'The file could not be uploaded.')
@@ -135,7 +147,7 @@ export default function ImageUploader({ value, onChange, allowPdf = false, label
         aria-label={`${label} file`}
       />
       <span className="mono" style={{ fontSize: 8.5, letterSpacing: '0.06em', textTransform: 'none' }}>
-        {isServer
+        {serverMode
           ? 'Uploaded through the API and stored in the media library.'
           : 'API offline — files are kept in this browser only.'}
       </span>
