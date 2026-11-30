@@ -9,6 +9,7 @@ import morgan from 'morgan'
 import config, { backendRoot } from './config/env.js'
 import { loadSession } from './middleware/auth.js'
 import { HttpError } from './utils/httpError.js'
+import { isAllowedOrigin } from './utils/origin.js'
 import { apiLimiter } from './middleware/rateLimiters.js'
 import { errorHandler, notFoundHandler } from './middleware/error.js'
 import healthRoutes from './routes/health.js'
@@ -35,14 +36,15 @@ export function createApp() {
   )
   app.use(compression())
   app.use(
-    cors({
-      origin(origin, callback) {
-        if (!origin || config.clientOrigins.includes(origin)) return callback(null, true)
-        return callback(new HttpError(403, 'Request origin is not allowed.'))
-      },
-      credentials: true,
-      methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-      allowedHeaders: ['Content-Type', 'x-csrf-token'],
+    cors((req, callback) => {
+      const origin = req.get('origin')
+      const allowed = isAllowedOrigin(req, origin)
+      callback(allowed ? null : new HttpError(403, 'Request origin is not allowed.'), {
+        origin: origin || true,
+        credentials: true,
+        methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+        allowedHeaders: ['Content-Type', 'x-csrf-token'],
+      })
     }),
   )
   app.use(express.json({ limit: '2mb' }))

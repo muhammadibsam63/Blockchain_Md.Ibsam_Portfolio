@@ -3,6 +3,7 @@ import bcrypt from 'bcryptjs'
 import config from '../config/env.js'
 import { AdminUser, Session } from '../models/index.js'
 import { HttpError, unauthorized } from '../utils/httpError.js'
+import { isAllowedOrigin } from '../utils/origin.js'
 
 const BCRYPT_ROUNDS = 12
 const SESSION_BYTES = 32
@@ -133,10 +134,9 @@ export function verifyCsrf(req, session) {
 }
 
 export function verifyOrigin(req) {
-  const origin = req.get('origin')
-  // Non-browser clients (curl, tests) do not send Origin; CSRF still applies.
-  if (!origin) return true
-  return config.clientOrigins.some((allowed) => allowed === origin)
+  // Same-origin requests are always trusted; configured origins cover the
+  // Vite dev server and any split-origin deployment.
+  return isAllowedOrigin(req, req.get('origin'))
 }
 
 export const authService = {

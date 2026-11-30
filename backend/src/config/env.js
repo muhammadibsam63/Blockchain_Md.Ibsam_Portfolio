@@ -20,7 +20,10 @@ const config = {
   env: process.env.NODE_ENV || 'development',
   isProduction,
   port: Number(process.env.PORT || 4000),
-  clientOrigins: list(process.env.CLIENT_ORIGIN || 'http://localhost:5173'),
+  // Trailing slashes are stripped so "https://site/" and "https://site" match.
+  clientOrigins: list(process.env.CLIENT_ORIGIN || 'http://localhost:5173').map((item) =>
+    item.replace(/\/+$/, ''),
+  ),
   mongoUri: process.env.MONGODB_URI || '',
   sessionSecret: process.env.SESSION_SECRET || '',
   sessionTtlMs: 1000 * 60 * 60 * 8,

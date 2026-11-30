@@ -159,7 +159,7 @@ partially invalid records, and never touches `AdminUser`, `Session` or secrets.
 | --- | --- | --- |
 | 401 | `Sign in to continue.` | Missing/expired session |
 | 403 | `Invalid or missing CSRF token.` | `x-csrf-token` header absent or not bound to the session |
-| 403 | `Request origin is not allowed.` | `Origin` not in `CLIENT_ORIGIN` |
+| 403 | `Request origin is not allowed.` | `Origin` is neither this deployment's own host nor listed in `CLIENT_ORIGIN` |
 | 400 | `Some fields need attention.` + `fields` | zod/mongoose validation |
 | 409 | `That slug is already in use.` | Unique index conflict |
 | 429 | `Too many sign-in attempts…` | Rate limit or account lock |
